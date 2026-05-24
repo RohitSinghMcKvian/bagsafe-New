@@ -18,12 +18,27 @@ function createSupabaseClient() {
     throw new Error(message);
   }
 
+  const supabaseFetch = async (url: RequestInfo | URL, options?: RequestInit) => {
+    try {
+      return await fetch(url, options);
+    } catch {
+      return new Response(JSON.stringify({ error: 'network_error', message: 'Supabase host unreachable' }), {
+        status: 503,
+        statusText: 'Service Unavailable',
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+  };
+
   return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: {
       storage: typeof window !== 'undefined' ? localStorage : undefined,
       persistSession: true,
       autoRefreshToken: true,
-    }
+    },
+    global: {
+      fetch: supabaseFetch,
+    },
   });
 }
 

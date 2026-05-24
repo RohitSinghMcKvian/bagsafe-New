@@ -24,6 +24,15 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [open]);
+
   const accountHref = isAdmin ? "/admin" : isVendor ? "/vendor" : "/account";
 
   return (
@@ -102,28 +111,31 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-border bg-background md:hidden">
-          <div className="container-page flex flex-col gap-1 py-4">
+        <div className="fixed inset-0 top-16 z-30 md:hidden animate-fade">
+          <div className="absolute inset-0 bg-background backdrop-blur-lg" onClick={() => setOpen(false)} />
+          <div className="relative flex flex-col gap-1 overflow-y-auto px-6 pb-10 pt-6">
             {NAV.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-accent"
+                className="rounded-2xl px-5 py-4 text-lg font-medium text-foreground/80 transition-colors hover:bg-accent hover:text-foreground active:scale-[0.98]"
                 activeProps={{
                   className:
-                    "rounded-lg px-3 py-3 text-base font-semibold text-primary bg-accent",
+                    "rounded-2xl px-5 py-4 text-lg font-semibold text-primary bg-accent transition-colors active:scale-[0.98]",
                 }}
               >
                 {item.label}
               </Link>
             ))}
+            <hr className="my-4 border-border" />
             {user ? (
               <Link
                 to={accountHref}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-accent"
+                className="flex items-center gap-3 rounded-2xl px-5 py-4 text-lg font-medium text-foreground/80 transition-colors hover:bg-accent hover:text-foreground active:scale-[0.98]"
               >
+                <User className="h-5 w-5" />
                 {isAdmin ? "Admin dashboard" : isVendor ? "Vendor dashboard" : "My account"}
               </Link>
             ) : (
@@ -131,14 +143,15 @@ export function SiteHeader() {
                 to="/auth"
                 search={{ mode: "login" }}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-3 text-base font-medium text-foreground hover:bg-accent"
+                className="flex items-center gap-3 rounded-2xl px-5 py-4 text-lg font-medium text-foreground/80 transition-colors hover:bg-accent hover:text-foreground active:scale-[0.98]"
               >
+                <User className="h-5 w-5" />
                 Login / Sign up
               </Link>
             )}
             <Button
               asChild
-              className="mt-2 rounded-full bg-amber text-amber-foreground hover:bg-amber/90"
+              className="mt-4 rounded-full bg-amber text-amber-foreground hover:bg-amber/90"
             >
               <Link to="/book" onClick={() => setOpen(false)}>
                 Book Pickup

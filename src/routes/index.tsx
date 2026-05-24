@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck, Clock, MapPin, Sparkles, Hand } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
@@ -47,7 +48,7 @@ function HomePage() {
       <TrustStrip />
       <WhyBagSafe />
       <HowItWorks />
-      <CalculatorSection />
+      <StatsSection />
       <Testimonials />
       <FAQ />
       <FinalCTA />
@@ -74,40 +75,93 @@ function WelcomeGreeting() {
   );
 }
 
+function TypewriterSlogan() {
+  const text = "Excess baggage, zero stress";
+  const [display, setDisplay] = useState("");
+  const [phase, setPhase] = useState<"typing" | "pause" | "deleting">("typing");
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    if (phase === "typing") {
+      if (idx < text.length) {
+        t = setTimeout(() => { setDisplay(text.slice(0, idx + 1)); setIdx(idx + 1); }, 45);
+      } else {
+        t = setTimeout(() => setPhase("pause"), 2000);
+      }
+    } else if (phase === "pause") {
+      t = setTimeout(() => setPhase("deleting"), 2000);
+    } else {
+      if (idx > 0) {
+        t = setTimeout(() => { setDisplay(text.slice(0, idx - 1)); setIdx(idx - 1); }, 25);
+      } else {
+        t = setTimeout(() => setPhase("typing"), 500);
+      }
+    }
+    return () => clearTimeout(t);
+  }, [phase, idx]);
+
+  return (
+    <span className="relative inline-block text-left">
+      <span aria-hidden="true" className="invisible whitespace-nowrap">{text}</span>
+      <span className="absolute inset-0 whitespace-nowrap">
+        {display}<span className="inline-block w-[2px] h-[1em] ml-0.5 bg-current align-middle animate-pulse" />
+      </span>
+    </span>
+  );
+}
+
 function Hero() {
   return (
     <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
       <div className="absolute inset-0">
-        <img
-          src={heroImg}
-          alt="Airplane on a runway at sunset"
-          width={1920}
-          height={1280}
-          className="h-full w-full object-cover opacity-40"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/88 via-ink/72 to-ink" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/72 to-primary/25" />
+        {/* Mobile video - shown on screens smaller than md breakpoint */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster={heroImg}
+          className="h-full w-full object-cover opacity-50 md:hidden"
+          preload="metadata"
+        >
+          <source src="/videos/hero-mobile.mp4" type="video/mp4" />
+        </video>
+        {/* Desktop video - shown on screens md and larger */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster={heroImg}
+          className="hidden h-full w-full object-cover opacity-50 md:block"
+          preload="metadata"
+        >
+          <source src="/videos/hero-desktop.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/50 to-ink/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/60 via-ink/40 to-primary/15" />
       </div>
 
-      <div className="container-page relative pt-32 pb-24 md:pt-40 md:pb-32 lg:pt-48 lg:pb-40">
-        <div className="max-w-3xl animate-rise">
-          <WelcomeGreeting />
+      <div className="container-page relative pt-24 pb-16 md:pt-32 md:pb-20 lg:pt-36 lg:pb-24">
+        <div className="mx-auto max-w-4xl animate-rise text-center">
+          <div><WelcomeGreeting /></div>
           <span className="inline-flex items-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
             <Sparkles className="h-3.5 w-3.5" />
-            Excess baggage, zero stress
+            <TypewriterSlogan />
           </span>
-          <h1 className="mt-6 font-display text-5xl font-semibold leading-[1.02] sm:text-6xl md:text-7xl lg:text-[5.5rem]">
+          <h1 className="mt-4 font-display text-5xl font-semibold leading-[1.02] sm:text-6xl md:text-7xl lg:text-[5.5rem]">
             Travel light.
             <br />
             <span className="text-primary">Save big</span> on excess baggage.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-foreground/78 md:text-xl">
+          <p className="mt-4 mx-auto max-w-2xl text-lg leading-relaxed text-ink-foreground/78 md:text-xl">
             BagSafe picks up your overweight luggage from your doorstep, ships it
             ahead of you, and delivers it to your destination — for a fraction of
             airline excess fees.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
             <Button
               asChild
               size="lg"
@@ -128,17 +182,9 @@ function Hero() {
             </Button>
           </div>
 
-          <dl className="mt-12 grid max-w-xl grid-cols-3 gap-6 border-t border-white/10 pt-8">
-            <Stat label="Travelers served">
-              <AnimatedCounter end={42000} suffix="+" />
-            </Stat>
-            <Stat label="₹ saved (Cr)">
-              <AnimatedCounter end={4.2} suffix="" format={(n) => n.toFixed(1)} />
-            </Stat>
-            <Stat label="Cities covered">
-              <AnimatedCounter end={120} suffix="+" />
-            </Stat>
-          </dl>
+          <div className="mt-5">
+            <SavingsCalculator variant="dark" compact defaultWeight={15} className="backdrop-blur-md bg-white/5 border border-white/10" />
+          </div>
         </div>
       </div>
     </section>
@@ -263,11 +309,32 @@ function HowItWorks() {
   );
 }
 
-function CalculatorSection() {
+function StatsSection() {
   return (
     <section className="bg-background py-20 md:py-28">
       <div className="container-page">
-        <SavingsCalculator />
+        <div className="backdrop-blur-md bg-white/70 border border-border/40 rounded-2xl p-8 md:p-10 shadow-elegant text-foreground">
+          <dl className="mx-auto grid max-w-2xl grid-cols-1 md:grid-cols-3 gap-6 text-center">
+            <div>
+              <dt className="text-[10px] md:text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground/70">Travelers served</dt>
+              <dd className="mt-1 md:mt-2 font-display text-2xl md:text-3xl font-semibold lg:text-4xl">
+                <AnimatedCounter end={42000} suffix="+" />
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[10px] md:text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground/70">₹ saved (Cr)</dt>
+              <dd className="mt-1 md:mt-2 font-display text-2xl md:text-3xl font-semibold lg:text-4xl">
+                <AnimatedCounter end={4.2} suffix="" format={(n) => n.toFixed(1)} />
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[10px] md:text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground/70">Cities covered</dt>
+              <dd className="mt-1 md:mt-2 font-display text-2xl md:text-3xl font-semibold lg:text-4xl">
+                <AnimatedCounter end={120} suffix="+" />
+              </dd>
+            </div>
+          </dl>
+        </div>
       </div>
     </section>
   );

@@ -26,11 +26,15 @@ export function SavingsCalculator({
   defaultService = "surface" as ServiceType,
   defaultAirlineId = "indigo",
   variant = "light",
+  compact = false,
+  className = "",
 }: {
   defaultWeight?: number;
   defaultService?: ServiceType;
   defaultAirlineId?: string;
   variant?: "light" | "dark";
+  compact?: boolean;
+  className?: string;
 }) {
   const [weight, setWeight] = useState(defaultWeight);
   const [service, setService] = useState<ServiceType>(defaultService);
@@ -50,14 +54,28 @@ export function SavingsCalculator({
 
   return (
     <div
-      className={`grid gap-6 rounded-3xl p-6 md:p-10 lg:grid-cols-[1.1fr_1fr] ${
+      className={`grid ${compact ? "gap-3 p-3 md:p-4" : "gap-6 p-6 md:p-10"} rounded-3xl lg:grid-cols-[1.1fr_1fr] ${className} ${
         isDark
-          ? "bg-ink text-ink-foreground"
+          ? "text-ink-foreground"
           : "bg-card text-foreground shadow-elegant"
       }`}
     >
       {/* Controls */}
-      <div className="space-y-7">
+      <div className={compact ? "space-y-3" : "space-y-7"}>
+        {compact && (
+        <div>
+          <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${isDark ? "text-amber" : "text-primary"}`}>
+            Savings calculator
+          </p>
+          <h3 className="mt-1 font-display text-sm font-semibold leading-tight">
+            See what you'd save with BagSafe
+          </h3>
+          <p className={`mt-0.5 text-[11px] ${isDark ? "text-ink-foreground/60" : "text-muted-foreground"}`}>
+            Domestic deliveries. Includes one-time {formatINR(BAGSAFE_HANDLING_FEE)} fee.
+          </p>
+        </div>
+        )}
+        {!compact && (
         <div>
           <p
             className={`text-xs font-semibold uppercase tracking-[0.18em] ${
@@ -78,6 +96,7 @@ export function SavingsCalculator({
             handling, packaging &amp; pickup fee.
           </p>
         </div>
+        )}
 
         <div className="space-y-2">
           <div className="flex items-end justify-between">
@@ -165,7 +184,7 @@ export function SavingsCalculator({
       </div>
 
       {/* Result */}
-      <div className={`flex flex-col justify-between gap-6 rounded-2xl p-6 ${cardBase}`}>
+      <div className={`flex flex-col justify-between ${compact ? "gap-3 p-3" : "gap-6 p-6"} rounded-2xl ${cardBase}`}>
         <div className="grid grid-cols-2 gap-4">
           <ResultCard
             label="Airline charges"
@@ -187,7 +206,7 @@ export function SavingsCalculator({
         </div>
 
         <div
-          className={`rounded-2xl p-5 ${
+          className={`rounded-2xl ${compact ? "p-3" : "p-5"} ${
             isDark ? "bg-amber text-amber-foreground" : "bg-gradient-amber text-amber-foreground"
           }`}
         >
@@ -195,17 +214,17 @@ export function SavingsCalculator({
             <TrendingDown className="h-3.5 w-3.5" />
             You save
           </div>
-          <div className="mt-2 font-display text-4xl font-bold leading-none md:text-5xl">
+          <div className={`mt-1 font-display font-bold leading-none ${compact ? "text-2xl md:text-3xl" : "text-4xl md:text-5xl"}`}>
             {formatINR(savings)}
           </div>
-          <p className="mt-2 text-sm opacity-80">
+          <p className="mt-1 text-xs opacity-80">
             on a {weight} kg {SERVICE_LABEL[service].toLowerCase()} booking
           </p>
         </div>
 
         <Button
           asChild
-          size="lg"
+          size={compact ? "sm" : "lg"}
           className="group rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
         >
           <Link to="/book">

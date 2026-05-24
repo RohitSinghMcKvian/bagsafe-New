@@ -59,6 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(existing);
       setUser(existing?.user ?? null);
       loadRoles(existing?.user?.id).finally(() => setLoading(false));
+    }).catch(() => {
+      setLoading(false);
     });
 
     return () => sub.subscription.unsubscribe();
